@@ -80,7 +80,12 @@ fun App(store: Store, razorpayResult: String, onRazorpayPay: (String, String) ->
         store.openTxnId = id
         lastApp = app.packageName
         try {
-            launcher.launch(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(app.packageName))
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+            // An empty package name means "let Android show its own chooser".
+            launcher.launch(
+                if (app.packageName.isEmpty()) Intent.createChooser(intent, "Pay using")
+                else intent.setPackage(app.packageName)
+            )
         } catch (e: ActivityNotFoundException) {
             store.openTxnId = null
             toast(context, "Could not open ${app.label}")

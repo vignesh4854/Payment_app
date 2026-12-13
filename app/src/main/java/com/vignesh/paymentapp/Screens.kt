@@ -162,6 +162,11 @@ fun HomeScreen(
                         modifier = Modifier.clickable { choices = null; onPay(app) }
                     )
                 }
+                ListItem(
+                    headlineContent = { Text("Other UPI app") },
+                    supportingContent = { Text("Choose from Android's app list") },
+                    modifier = Modifier.clickable { choices = null; onPay(UpiApp("Other UPI app", "")) }
+                )
                 Spacer(Modifier.height(12.dp))
             }
         }
