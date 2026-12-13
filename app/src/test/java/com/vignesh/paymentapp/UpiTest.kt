@@ -32,6 +32,11 @@ class UpiTest {
         assertNull(Upi.parseLink("https://example.com"))
     }
 
+    @Test fun razorpayAcceptsTestKeysOnly() {
+        assertEquals(true, isRazorpayTestKey("rzp_test_AbC123"))
+        assertEquals(false, isRazorpayTestKey("rzp_live_AbC123"))
+    }
+
     @Test fun responses() {
         val ok = Upi.parseResponse("txnId=T1&Status=Success&ApprovalRefNo=123")
         assertEquals(Status.SUCCESS, ok.status)

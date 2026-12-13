@@ -36,7 +36,7 @@ private fun toast(context: Context, text: String) =
     Toast.makeText(context, text, Toast.LENGTH_LONG).show()
 
 @Composable
-fun App(store: Store) {
+fun App(store: Store, razorpayResult: String, onRazorpayPay: (String, String) -> Unit) {
     val context = LocalContext.current
     var screen by rememberSaveable { mutableStateOf("home") }
     var scanned by rememberSaveable { mutableStateOf<String?>(null) }
@@ -132,6 +132,15 @@ fun App(store: Store) {
             note = it.note
             screen = "home"
         }
+        "razorpay" -> RazorpayScreen(
+            savedKey = store.razorpayKey,
+            result = razorpayResult,
+            onBack = { reset() },
+            onPay = { key, value ->
+                store.razorpayKey = key
+                onRazorpayPay(key, value)
+            }
+        )
         "history" -> HistoryScreen(store.history(), onBack = { reset() })
         "result" -> ResultScreen(
             txn = store.history().firstOrNull { it.id == resultId },
@@ -153,7 +162,8 @@ fun App(store: Store) {
             onScan = { scan() },
             onClearQr = { reset() },
             onSettings = { screen = "settings" },
-            onHistory = { screen = "history" }
+            onHistory = { screen = "history" },
+            onRazorpay = { screen = "razorpay" }
         )
     }
 }

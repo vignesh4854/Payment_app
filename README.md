@@ -7,6 +7,10 @@ Android app that pays through the UPI apps already on your phone, using a UPI in
 2. Enter an amount, tap **Pay**, pick a UPI app and finish with your UPI PIN there.
 3. Or tap **Scan any UPI QR**.
 
+## Razorpay (test mode)
+Tap **Razorpay (test mode)**, enter your test Key ID (`rzp_test_...`) and an amount. Live keys are refused.
+A real integration must create an order and verify the payment signature on a server.
+
 ## How UPI intent works
 The app builds a link and asks Android to open it in a UPI app:
 

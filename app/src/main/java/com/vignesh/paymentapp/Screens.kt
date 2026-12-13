@@ -91,7 +91,7 @@ fun HomeScreen(
     onAmount: (String) -> Unit, onNote: (String) -> Unit,
     apps: () -> List<UpiApp>, onPay: (UpiApp) -> Unit,
     onScan: () -> Unit, onClearQr: () -> Unit,
-    onSettings: () -> Unit, onHistory: () -> Unit
+    onSettings: () -> Unit, onHistory: () -> Unit, onRazorpay: () -> Unit
 ) {
     var choices by remember { mutableStateOf<List<UpiApp>?>(null) }
     val valid = Upi.formatAmount(amount)
@@ -101,6 +101,7 @@ fun HomeScreen(
         IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Settings") }
     }) {
         OutlinedButton(onClick = onScan, Modifier.fillMaxWidth()) { Text("Scan any UPI QR") }
+        OutlinedButton(onClick = onRazorpay, Modifier.fillMaxWidth()) { Text("Razorpay (test mode)") }
 
         if (!ready) {
             Text("Add the UPI ID you want to pay in Settings, or scan a QR.",
@@ -194,6 +195,29 @@ fun SettingsScreen(current: Payee, onBack: () -> Unit, onSave: (Payee) -> Unit) 
             singleLine = true, modifier = Modifier.fillMaxWidth())
         Button(onClick = { onSave(Payee(vpa, name.trim(), mc, note.trim())) }, enabled = canSave,
             modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("Save") }
+    }
+}
+
+@Composable
+fun RazorpayScreen(savedKey: String, result: String, onBack: () -> Unit, onPay: (String, String) -> Unit) {
+    var key by rememberSaveable { mutableStateOf(savedKey) }
+    var amount by rememberSaveable { mutableStateOf("1") }
+    val value = Upi.formatAmount(amount)
+
+    Page("Razorpay test", onBack = onBack) {
+        Text("Test mode only. No real money moves.", textAlign = TextAlign.Center)
+        OutlinedTextField(key, { key = it.trim() }, label = { Text("Test Key ID") },
+            supportingText = { Text("Starts with rzp_test_. Never enter the key secret.") },
+            isError = key.isNotEmpty() && !isRazorpayTestKey(key),
+            singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(amount,
+            { if (Regex("^\\d{0,6}(\\.\\d{0,2})?$").matches(it)) amount = it },
+            label = { Text("Amount") }, prefix = { Text("₹ ") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true, modifier = Modifier.fillMaxWidth())
+        Button(onClick = { onPay(key, value!!) }, enabled = value != null && isRazorpayTestKey(key),
+            modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("Pay with Razorpay") }
+        if (result.isNotEmpty()) Text(result, textAlign = TextAlign.Center)
     }
 }
 

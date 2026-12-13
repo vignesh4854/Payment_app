@@ -29,6 +29,11 @@ class Store(context: Context) {
         get() = prefs.getString("open", null)
         set(id) = prefs.edit().putString("open", id).apply()
 
+    /** Razorpay test mode only. The key secret is never stored in the app. */
+    var razorpayKey: String
+        get() = prefs.getString("rzp_key", "")!!
+        set(key) = prefs.edit().putString("rzp_key", key).apply()
+
     fun history(): List<Txn> {
         val array = JSONArray(prefs.getString("history", "[]"))
         return (0 until array.length()).map { i ->
