@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -40,3 +40,11 @@ jobs:
           name: PaymentApp-apk
           path: PaymentApp.apk
           if-no-files-found: error
+      - name: Publish APK to the apk branch
+        run: |
+          mkdir out && cp PaymentApp.apk out/ && cd out
+          git init -q -b apk
+          git add PaymentApp.apk
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "APK built from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apk

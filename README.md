@@ -35,3 +35,4 @@ add the `<queries>` block from the manifest, and see `pay()` in `App.kt`.
 
 ## Build
 Every push to `main` runs GitHub Actions and uploads `PaymentApp.apk` as an artifact.
+The latest APK is also on the `apk` branch.
